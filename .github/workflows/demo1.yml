@@ -2,12 +2,18 @@ name: Events Demo 1
 on: 
   pull_request:
     types: [opened, edited]
+    branches:
+      - master
   workflow_dispatch:
   push:
     branches: 
       - master
+      - 'dev-*'    # this covers dev-new or any other like this 
+      - 'feat/**'  # this covers feat/new , feat/new/button or any other like this
+    paths-ignore:
+      - 'github/workflows/*'  # ignore changes to this workflow file
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Output event data
@@ -20,5 +26,18 @@ jobs:
         run: npm run test
       - name: Build code
         run: npm run build
+      
+      - name: Upload artifacts 
+        uses: actions/upload-artifact@v3
+        with:
+          name: dist-artifacts
+          path: |
+            dist
+            package.json
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy project
         run: echo "Deploying..."
